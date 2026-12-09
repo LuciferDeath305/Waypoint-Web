@@ -1,0 +1,36 @@
+name: Publish Waypoint for iPhone
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the web app
+        run: |
+          ZIP=$(ls -t *.zip 2>/dev/null | head -n 1 || true)
+          if [ -z "$ZIP" ]; then echo "Upload waypoint-web.zip to the repository first"; exit 1; fi
+          echo "Using $ZIP"
+          rm -rf unpacked site
+          unzip -o -q "$ZIP" -d unpacked
+          mkdir site
+          cp -r unpacked/waypoint-web/. site/
+          rm -rf site/.github
+          ls site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
