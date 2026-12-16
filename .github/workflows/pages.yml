@@ -24,9 +24,17 @@ jobs:
           echo "Using $ZIP"
           rm -rf unpacked site
           unzip -o -q "$ZIP" -d unpacked
-          mkdir site
-          cp -r unpacked/waypoint-web/. site/
-          rm -rf site/.github
+      - name: Build the site with your Waypoint server details
+        # Your details come from Settings > Secrets and variables > Actions (Variables, or Secrets also work).
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_KEY || secrets.SUPABASE_KEY }}
+        run: |
+          if [ -f unpacked/waypoint-web/ci/site.sh ]; then
+            bash unpacked/waypoint-web/ci/site.sh unpacked/waypoint-web site
+          else
+            mkdir site && cp -r unpacked/waypoint-web/. site/ && rm -rf site/.github
+          fi
           ls site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
